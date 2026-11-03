@@ -82,37 +82,46 @@
                 name: '',
                 phone: ''
             },
-            lessons: [
-                {
-                    id: 1,
-                    subject: 'English',
-                    location: 'London',
-                    price: 50,
-                    spaces: 5,
-                },
-                {
-                    id: 2,
-                    subject: 'Religious Studies',
-                    location: 'Manchester',
-                    price: 40,
-                    spaces: 5,
-                },
-                {
-                    id: 3,
-                    subject: 'Science',
-                    location: 'Liverpool',
-                    price: 60,
-                    spaces: 5,
-
-                }
-            ]
+            lessons: []
         },
+
+        // Checkout 
+
         computed: {
             isCheckoutFormValid() {
-                return this.order.name !== '' && this.order.phone !== '';
+                
+                const nameValid =
+                /^[a-zA-Z\s]+$/.test(this.order.name);
+
+                const phoneValid = 
+                /^\d{10}$/.test(this.order.phone);
+
+                return nameValid &&
+                       phoneValid &&
+                       this.cart.length > 0;
+
+
             }
         },
+        created() {
+            this.fetchData();
+        },
         methods: {
+            async fetchData() {
+                try {
+                    const url = "http://localhost:3000/";
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Failed to fetch lessons");
+                    }
+
+                    this.lessons = await response.json();
+                } catch (error) {
+                    console.log("Error fetching lessons:", error);
+                }
+            },
+
             addToCart(lesson) {
                 if (lesson.spaces > 0) {
                     this.cart.push(lesson);
@@ -129,13 +138,41 @@
                     this.showLessons = true;
                 }
             },
+            
+            //post fetch function
 
-            submitCheckout(){
-                alert('Order submitted successfully!');
-                this.cart= [];
-                this.order.name= '';
-                this.order.phone= '';
-                this.showLessons = true;
+            async submitCheckout() {
+                const orderData = {
+                    name: this.order.name,
+                    phone: this.order.phone,
+                    lessons: this.cart
+                };
+
+                try {
+                    const response = await fetch(
+                        "http://localhost:3000/orders",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(orderData)
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Failed to submit order");
+                    }
+
+                    alert("Order submitted successfully!");
+                    this.cart = [];
+                    this.order.name = '';
+                    this.order.phone = '';
+                    this.showLessons = true;
+                } catch (error) {
+                    console.log("Error submitting order:", error);
+                    alert("Failed to submit order");
+                }
             }
 
         }
