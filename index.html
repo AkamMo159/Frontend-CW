@@ -194,6 +194,29 @@
                     if (!response.ok) {
                         throw new Error("Failed to submit order");
                     }
+                    
+                    //update remaining spaces in mongoDB
+                    const uniqueLessons = new Map();
+                    for(const item of this.cart){
+                        uniqueLessons.set(item.id, item.spaces);
+                    }
+
+                    for (const [lessonId, updatedSpaces] of uniqueLessons) {
+                        const putResponse = await fetch(
+                            `https://backendcw-m00983353.onrender.com/lessons/${lessonId}`,
+                            {
+                                method: "PUT",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify({ spaces: updatedSpaces })
+                            }
+                        );
+
+                        if (!putResponse.ok) {
+                            throw new Error(`Failed to update lesson with ID ${lessonId}`);
+                        }
+                    }
 
                     alert("Order submitted successfully!");
                     this.cart = [];
