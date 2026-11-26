@@ -21,7 +21,22 @@
 <div v-if="showLessons">
 <h1> Lessons Available </h1>
 
-<div v-for="lesson in lessons" :key="lesson.id">
+<div>
+    <strong>Sort by:</strong>
+    <label><input type="radio" value="subject" v-model="sortBy">Subject</label>
+    <label><input type="radio" value="price" v-model="sortBy">Price</label>
+    <label><input type="radio" value="spaces" v-model="sortBy">Spaces</label>
+    <label><input type="radio" value="location" v-model="sortBy">Location</label>
+
+    <br>
+
+    <strong>Order:</strong>
+    <label><input type="radio" value="asc" v-model="sortOrder">Ascending</label>
+    <label><input type="radio" value="desc" v-model="sortOrder">Descending</label>
+</div>
+<hr>
+
+<div v-for="lesson in sortedLessons" :key="lesson._id">
   <i :class="lesson.icon"></i>
   <p>Subject: {{ lesson.subject }}</p>
   <p>Location:{{ lesson.location }}</p>
@@ -76,40 +91,55 @@
     new Vue({
         el: '#app',
         data: {
-            showLessons: true, //determines which page is displayed
+            showLessons: true,
             cart: [],
             order: {
                 name: '',
                 phone: ''
             },
-            lessons: []
+            lessons: [],
+            sortBy: 'subject',
+            sortOrder: 'asc'
         },
 
-        // Checkout 
-
-        computed: {
-            isCheckoutFormValid() {
-                
-                const nameValid =
-                /^[a-zA-Z\s]+$/.test(this.order.name);
-
-                const phoneValid = 
-                /^\d{10}$/.test(this.order.phone);
-
-                return nameValid &&
-                       phoneValid &&
-                       this.cart.length > 0;
-
-
-            }
-        },
         created() {
             this.fetchData();
         },
+
+        computed: {
+            isCheckoutFormValid() {
+                const nameValid = /^[a-zA-Z\s'-]+$/.test(this.order.name);
+                const phone = this.order.phone.replace(/\s/g, "");
+                const phoneValid = /^0\d{10}$/.test(phone);
+
+                return nameValid && phoneValid && this.cart.length > 0;
+            },
+
+            sortedLessons() {
+                const lessonsCopy = [...this.lessons];
+
+                lessonsCopy.sort((a, b) => {
+                    let valA = a[this.sortBy];
+                    let valB = b[this.sortBy];
+
+                    if (typeof valA === 'string' && typeof valB === 'string') {
+                        valA = valA.toLowerCase();
+                        valB = valB.toLowerCase();
+                    }
+
+                    if (valA < valB) return this.sortOrder === 'asc' ? -1 : 1;
+                    if (valA > valB) return this.sortOrder === 'asc' ? 1 : -1;
+                    return 0;
+                });
+
+                return lessonsCopy;
+            }
+        },
+
         methods: {
             async fetchData() {
                 try {
-                    const url = "http://localhost:3000/";
+                    const url = "https://backendcw-m00983353.onrender.com/lessons";
                     const response = await fetch(url);
 
                     if (!response.ok) {
@@ -128,18 +158,19 @@
                     lesson.spaces--;
                 }
             },
+
             showCart() {
                 this.showLessons = !this.showLessons;
             },
-            removeFromCart(item, index){
+
+            removeFromCart(item, index) {
                 this.cart.splice(index, 1);
                 item.spaces++;
-                if (this.cart.length === 0){
+
+                if (this.cart.length === 0) {
                     this.showLessons = true;
                 }
             },
-            
-            //post fetch function
 
             async submitCheckout() {
                 const orderData = {
@@ -150,7 +181,7 @@
 
                 try {
                     const response = await fetch(
-                        "http://localhost:3000/orders",
+                        "https://backendcw-m00983353.onrender.com/orders",
                         {
                             method: "POST",
                             headers: {
@@ -174,9 +205,8 @@
                     alert("Failed to submit order");
                 }
             }
-
         }
-    })
+    });
 </script>
 </body>
 </html>
