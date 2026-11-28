@@ -37,7 +37,7 @@
 <hr>
 
 <div v-for="lesson in sortedLessons" :key="lesson._id">
-  <i :class="lesson.icon"></i>
+  <img :src="'https://backendcw-m00983353.onrender.com' + lesson.image" alt="Lesson image" width="80">
   <p>Subject: {{ lesson.subject }}</p>
   <p>Location:{{ lesson.location }}</p>
   <p>Price: {{ lesson.price }}</p>
