@@ -108,9 +108,9 @@
 
         computed: {
             isCheckoutFormValid() {
-                const nameValid = /^[a-zA-Z\s'-]+$/.test(this.order.name);
+                const nameValid = /^[a-zA-Z\s]+$/.test(this.order.name);
                 const phone = this.order.phone.replace(/\s/g, "");
-                const phoneValid = /^0\d{10}$/.test(phone);
+                const phoneValid = /^\d{10}$/.test(phone);
 
                 return nameValid && phoneValid && this.cart.length > 0;
             },
