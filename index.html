@@ -198,7 +198,7 @@
                     //update remaining spaces in mongoDB
                     const uniqueLessons = new Map();
                     for(const item of this.cart){
-                        uniqueLessons.set(item.id, item.spaces);
+                        uniqueLessons.set(item._id, item.spaces);
                     }
 
                     for (const [lessonId, updatedSpaces] of uniqueLessons) {
